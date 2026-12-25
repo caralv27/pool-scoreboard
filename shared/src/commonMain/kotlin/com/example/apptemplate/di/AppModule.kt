@@ -1,6 +1,7 @@
 package com.example.apptemplate.di
 
 import com.example.apptemplate.TemplateConfig
+import com.example.apptemplate.database.di.databaseModule
 import com.example.apptemplate.data.account.di.accountDataModule
 import com.example.apptemplate.domain.account.di.accountModule
 import com.example.apptemplate.data.settings.di.settingsDataModule
@@ -18,6 +19,7 @@ import org.koin.dsl.module
 
 val appModule = module {
     includes(
+        databaseModule,
         networkModule(TemplateConfig.apiBaseUrl),
         accountModule,
         accountDataModule(TemplateConfig.apiBaseUrl, TemplateConfig.appUrlScheme),
