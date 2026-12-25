@@ -32,6 +32,7 @@ kotlin {
             kotlin.srcDir(generateConfig)
             dependencies {
                 implementation(project(":domain:account"))
+                implementation(project(":core:database"))
                 implementation(project(":data:account"))
                 implementation(project(":domain:settings"))
                 implementation(project(":data:settings"))

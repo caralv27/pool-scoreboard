@@ -1,6 +1,7 @@
 package com.example.apptemplate
 
 import androidx.compose.ui.window.ComposeUIViewController
+import com.example.apptemplate.database.di.iosDatabaseModule
 import com.example.apptemplate.data.account.storage.*
 import com.example.apptemplate.data.settings.storage.*
 import com.example.apptemplate.di.appModule
@@ -11,7 +12,7 @@ import org.koin.dsl.module
 
 fun startIos() {
     startKoin {
-        modules(appModule, module {
+        modules(appModule, iosDatabaseModule(), module {
             single<HttpClientEngine> { Darwin.create() }
             single<TokenStorage> { IosTokenStorage() }
             single<PreferenceStorage> { IosPreferenceStorage() }
