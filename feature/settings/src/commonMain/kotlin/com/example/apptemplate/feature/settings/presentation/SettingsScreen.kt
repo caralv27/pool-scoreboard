@@ -14,7 +14,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun SettingsScreen(vm: SettingsViewModel = koinViewModel()) {
+fun SettingsScreen(vm: SettingsViewModel = koinViewModel(), showAccountActions: Boolean = true) {
     val ui by vm.state.collectAsState()
     val preferences by vm.preferences.collectAsState()
     FormLayout(stringResource(Res.string.settings)) {
@@ -28,7 +28,7 @@ fun SettingsScreen(vm: SettingsViewModel = koinViewModel()) {
             Row { RadioButton(preferences.language == value, { vm.language(value) }); Text(label) }
         }
         Feedback(ui.message, ui.error, ui.busy)
-        OutlinedButton({ vm.logout() }, enabled = !ui.busy) {
+        if (showAccountActions) OutlinedButton({ vm.logout() }, enabled = !ui.busy) {
             Icon(AppIcons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
             Text(stringResource(Res.string.sign_out))

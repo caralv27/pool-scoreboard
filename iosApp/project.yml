@@ -13,7 +13,7 @@ settings:
     APP_URL_SCHEME: apptemplate
     APP_DISPLAY_NAME: App Template
     FRAMEWORK_SEARCH_PATHS: '$(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)'
-    OTHER_LDFLAGS: '$(inherited) -framework AppTemplate'
+    OTHER_LDFLAGS: '$(inherited)'
 targets:
   AppTemplateUITests:
     type: bundle.ui-testing
@@ -27,10 +27,22 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_MODULE_NAME: AppTemplateUITests
         OTHER_LDFLAGS: '$(inherited)'
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.caralv27.poolscoreboard.dev.uitests
   AppTemplate:
     type: application
     platform: iOS
-    sources: [iosApp]
+    sources:
+      - path: iosApp
+      - path: $(DERIVED_FILE_DIR)/KotlinFrameworkBuild.swift
+        type: file
+        optional: true
+    dependencies:
+      # Link the archive file, not its enclosing directory: resource-only
+      # Kotlin changes can replace the archive without changing folder mtime.
+      - framework: ../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)/AppTemplate.framework/AppTemplate
+        embed: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.apptemplate
@@ -39,6 +51,11 @@ targets:
         CURRENT_PROJECT_VERSION: '1'
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: iosApp/AppTemplate.entitlements
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.caralv27.poolscoreboard.dev
+          CODE_SIGN_STYLE: Automatic
+          CODE_SIGN_ENTITLEMENTS: ''
     info:
       path: iosApp/Info.plist
       properties:
@@ -55,13 +72,11 @@ targets:
     preBuildScripts:
       - name: Build Kotlin framework
         basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)/AppTemplate.framework/AppTemplate
+          - $(DERIVED_FILE_DIR)/KotlinFrameworkBuild.swift
         script: |
-          if [ "YES" = "$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED" ]; then exit 0; fi
-          if [ -n "$API_BASE_URL" ]; then
-            "$SRCROOT/../gradlew" -p "$SRCROOT/.." :shared:embedAndSignAppleFrameworkForXcode -PAPI_BASE_URL="$API_BASE_URL" -PAPP_URL_SCHEME="$APP_URL_SCHEME" --quiet
-          else
-            "$SRCROOT/../gradlew" -p "$SRCROOT/.." :shared:embedAndSignAppleFrameworkForXcode -PAPP_URL_SCHEME="$APP_URL_SCHEME" --quiet
-          fi
+          /bin/sh "$SRCROOT/../scripts/build-ios-framework.sh"
 schemes:
   AppTemplate:
     build:

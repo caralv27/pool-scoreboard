@@ -16,6 +16,29 @@ val generateConfig by tasks.registering {
         }
     }
 }
+
+// Framework linking does not prove that Compose resources reached the app bundle.
+// Run even when Android Studio has already built the Kotlin framework.
+val iosComposeResourcesDirectory = providers.environmentVariable("BUILT_PRODUCTS_DIR")
+    .zip(providers.environmentVariable("UNLOCALIZED_RESOURCES_FOLDER_PATH")) { products, bundle ->
+        file("$products/$bundle/compose-resources")
+    }
+tasks.register("verifyIosComposeResources") {
+    group = "verification"
+    description = "Copies and verifies Compose strings in the Xcode app bundle, including IDE-managed builds."
+    dependsOn("syncComposeResourcesForIos")
+    inputs.dir(iosComposeResourcesDirectory)
+    doLast {
+        val resources = iosComposeResourcesDirectory.get()
+            .resolve("composeResources/com.example.apptemplate.design.resources")
+        listOf("values", "values-es").forEach { qualifier ->
+            listOf("strings", "match_strings").forEach { resource ->
+                val path = resources.resolve("$qualifier/$resource.commonMain.cvr")
+                check(path.isFile && path.length() > 0) { "Missing iOS Compose strings in app bundle: $path" }
+            }
+        }
+    }
+}
 tasks.matching { it.name.contains("Release") }.configureEach {
     doFirst { require(apiBaseUrl.startsWith("https://")) { "Release builds require HTTPS" } }
 }
@@ -32,6 +55,8 @@ kotlin {
             kotlin.srcDir(generateConfig)
             dependencies {
                 implementation(project(":domain:account"))
+                implementation(project(":data:match"))
+                implementation(project(":feature:match"))
                 implementation(project(":core:database"))
                 implementation(project(":data:account"))
                 implementation(project(":domain:settings"))

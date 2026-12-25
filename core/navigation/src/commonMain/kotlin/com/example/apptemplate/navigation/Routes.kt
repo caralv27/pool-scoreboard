@@ -8,3 +8,5 @@ import kotlinx.serialization.Serializable
 @Serializable data object Home
 @Serializable data object Profile
 @Serializable data object Settings
+@Serializable data object Matches
+@Serializable data object Account
