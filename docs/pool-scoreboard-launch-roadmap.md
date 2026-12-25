@@ -1,7 +1,46 @@
 # Pool Scoreboard — launch plan and feature roadmap
 
-Updated: 2026-12-24
-Status: active — M0 code and Android/JVM verification ready; iOS runtime gate blocked. Later milestones remain planned.
+Updated: 2026-12-25
+Status: awaiting-review — M0 merged; M1 implemented locally and Android-verified. User confirms improved iPhone appearance; full iOS acceptance and repeat incremental-build verification remain.
+
+## Session handoff — 2026-12-25
+
+**Resume here before reading the historical investigation below.** This update records progress and remaining work; no builds/tests were rerun for this documentation-only handoff.
+
+### Work location and publication
+
+- Repository/worktree: `/Users/carlosalvarado/Projects/pool-scoreboard`.
+- Branch: `feat/scoreboard`; HEAD `0edc9157cfe92c1ddaa1c2cc62a4ddcc54cb38c0`, rechecked for this handoff. **M1, navigation, and iOS build changes remain uncommitted**, including new/untracked modules/scripts. Preserve all tracked and untracked work.
+- M0 was merged by the user in https://github.com/caralv27/pool-scoreboard/pull/1 . M0's historical iOS runtime qualification gap was not retroactively closed by that merge.
+- Canonical continuation note: `~/.local/share/opencode/task-state/pool-scoreboard-m1.md`. Resume this existing checkout/branch; do not start another implementation worktree or refresh it from main/develop.
+- No M1 commit, push, PR, cloud deployment, or backend implementation was performed. The old M0 worktree is externally removed/prunable; do not recreate or prune it implicitly.
+
+### Completed implementation
+
+- **Offline M1 scoring:** guest-first singles setup; 8-ball/9-ball/10-ball/house labels; open-ended/race-to/best-of; transactional local persistence; rack/foul/void actions and append-only undo; pause/resume; finish/abandon; immutable closed results; scoring log and history; English/Spanish resources. One active/paused match at a time. Guest history survives account transitions and is not synced/imported automatically.
+- **Shared navigation:** one Matches / Account / Settings shell for guests and signed-in users; Account contains auth/profile/verification/recovery/deep links. Match selection, scores, and setup state survive tab/auth transitions. Removed the nested template Home shell/API destination.
+- **Shared layout:** one common inset policy in `shared/.../App.kt`: outer `safeDrawingPadding` owns safe areas; inner Scaffold/NavigationBar/NavigationRail add no extra insets. No per-OS layout/config files, compact-nav redesign, typography change, or FormLayout padding change remains. User approved Android's existing appearance; preserve it.
+- **iOS build integration:** both IDE paths assemble the framework and package/verify Compose resources, including after cleaning. Debug signing uses the user's team, automatic signing, `com.caralv27.poolscoreboard.dev`, and no Debug Associated Domains. Release distribution configuration remains unqualified.
+- **Repeated stale iOS linkage:** latest evidence showed the archive on Ld's command line but absent from its tracked inputs. Folder/archive declarations alone did not fix incremental builds. `scripts/build-ios-framework.sh` now generates `$(DERIVED_FILE_DIR)/KotlinFrameworkBuild.swift` from the archive content fingerprint; spec/project compile it as a normal Swift input. `iosApp/iosApp/iOSApp.swift` prints `Pool scoreboard Kotlin framework: <fingerprint>` at startup. See section 12's final investigation for evidence and verifier coverage.
+- **User confirmation:** after that build correction, the user said **"okay now it looks better"** on the real iPhone. Keep the improved layout; this is user-reported visual evidence, not a full device acceptance suite.
+
+### Verification established in the previous session
+
+- Initial M1: 59 JVM/host passes, 2 live-backend skips; 7 Android real-repository passes. Those are historical results for their recorded patch, not a fresh full-suite run after every later change.
+- Navigation patch: 10 shared/feature host tests passed; actual Android UI regression against an isolated in-memory API passed guest/login/logout/unverified/unavailable/deep-link paths and setup/score retention.
+- Android airplane-mode UI regression passed scoring/fouls/undo/pause, force-stop/restart/resume, finish/history/log, account round-trip, open-ended tie, and abandonment. Separate process PIDs were asserted. Tests used isolated packages, not the user's normal app.
+- Shared inset policy: Android title/tab bounds matched the pre-change installed baseline exactly on `emulator-5556` (API 34). This is tested geometry preservation, not all-screen/pixel qualification.
+- Final iOS build patch: `env ANDROID_HOME=/Users/carlosalvarado/Library/Android/sdk python3 scripts/verify-ios-compose-resources.py --with-framework --platform iphoneos` passed framework assembly, changed/unchanged generated fingerprint tests, real Swift compile/link with generated source, current fingerprint/LAN origin inclusion, and all 260 English/Spanish resource byte slices. Project lint, shell syntax, and diff checks passed.
+- Harness limitations: full `xcodebuild` aborted 134 with cache/FSEvents errors; CoreSimulator refused connections. Standalone linking/resource checks do not prove IDE incremental deployment or iOS runtime correctness. Detailed commands and exclusions remain in sections 11–12.
+
+### Remaining and next session
+
+1. **Verify repeated IDE incremental updates:** build/run iOS, record the startup fingerprint; make an agreed Kotlin-only change, build/run again, and confirm changed fingerprint plus expected UI behavior without cleaning/uninstalling. Record evidence; do not present the current workaround as fully qualified until this boundary is tested.
+2. **Complete iOS M1 acceptance:** offline creation/scoring/undo/pause; force-close/reopen/resume; finish/history/log; login/logout/tab state retention; safe-area and keyboard behavior. Preserve existing history; use controlled fixtures rather than normal-account destructive tests.
+3. Review the complete local diff and milestone exit checks. M1 is **not yet declared complete**. Commit/push/PR/publication still require explicit user authorization.
+4. Detailed scoring/fixed doubles (M2), backend PowerSync/account import/sync (M3), QR/social/mutual confirmation (M4), and production distribution remain future work—not implicitly authorized by this handoff.
+
+**Preserve:** user's `API_BASE_URL=http://192.168.1.4`, `APP_LINK_HOST=192.168.1.4`, Xcode team/scheme edits, shared UI approach, all local history, and unrelated work. Never solve build problems by uninstalling/clearing the normal app. The planning snapshot in section 3 and earlier unsuccessful build fixes are historical, not current checkout state.
 
 ## 1. Goal and release strategy
 
@@ -43,7 +82,7 @@ No fixed deadline was supplied. Android and iOS are both public-release targets.
 
 ## 3. Current foundation and evidence
 
-Read-only inspection on 2026-12-24:
+Historical planning baseline — read-only inspection on 2026-12-24 (superseded for current checkout/implementation state by the session handoff above):
 
 - App: `/Users/carlosalvarado/Projects/pool-scoreboard`, clean `main`, HEAD `6c7faf151e8079c2e909623a814242936cf85cdd`; one worktree. Local `origin/main` matches HEAD; no fetch/pull performed, so remote freshness is not established.
 - Backend: `/Users/carlosalvarado/Projects/pool-scoreboard-api`, clean `main`, HEAD `10f823cd7460f5fb4021ce9de07dbdaa6ce3c95a`; one worktree. Same remote-freshness limitation.
@@ -238,9 +277,9 @@ Do not include automatic refereeing, AI/video analysis, live peer-to-peer scorin
 
 ## 10. Documentation and next action
 
-Canonical roadmap: `docs/pool-scoreboard-launch-roadmap.md` in `/Users/carlosalvarado/Projects/pool-scoreboard`, on `main` with uncommitted changes. At the user's request, the M0 patch was transferred here from `pool-scoreboard-m0`; that worktree is now clean, with its historical build/test outputs retained. The active session has moved back to the main checkout. Do not create a competing implementation plan in the API repository.
+Canonical roadmap: `docs/pool-scoreboard-launch-roadmap.md` in `/Users/carlosalvarado/Projects/pool-scoreboard`. The user committed M0 and merged [PR #1](https://github.com/caralv27/pool-scoreboard/pull/1) as `0edc9157cfe92c1ddaa1c2cc62a4ddcc54cb38c0`. M1 is now an uncommitted patch on the user's dedicated `feat/scoreboard` branch in this checkout. The old `pool-scoreboard-m0` worktree retains historical M0 build/test outputs. Do not create a competing implementation plan in the API repository.
 
-**Current authorized action:** implement **M0 only**. Demonstrate native local persistence and report blockers before expanding scope. Production sync/deployment, commits, and publication are not implied approvals. Live progress and rerunnable verification are maintained in task state `pool-scoreboard-m0`.
+**Current authorized action:** implement **M1** locally. Backend sync/social, deployments, and publication of M1 are not implied approvals. Live coordination is in task state `pool-scoreboard-m1`; prior M0 evidence remains historical.
 
 ### PowerSync references consulted
 
@@ -262,7 +301,7 @@ The docs support Android/iOS KMP and local-only usage; exact SDK version compati
 
 ### Planned M1 storage and M3 upload boundary
 
-Use stable local-only guest match-definition, participant, and ordered-event tables in one guest database; exact columns/codecs accompany the M1 repository implementation. Match IDs and event IDs must survive restart and account import. The scorer writes a definition/roster or appends an event in a local transaction before reporting success. The event reducer is authoritative for draft totals; do not store independent editable totals. Keep display-name snapshots separate from future registered-account claims.
+M1 implements stable local-only match/roster snapshots and ordered-event tables in one guest database (see section 12 for columns/codecs). Match IDs and event IDs survive restart and must be preserved during future account import. The scorer writes a definition/roster or appends an event in a local transaction before reporting success. The event reducer is authoritative for draft totals; do not store independent editable totals. Keep display-name snapshots separate from future registered-account claims.
 
 M3 adds distinct account-scoped synced tables/database rather than changing guest tables from local-only to synced. An import ledger records source match ID, destination account ID, stable imported IDs, and progress. Replaying the same import must not create new IDs or upload another account's history. Do not remove the guest recovery copy until server acceptance/reconciliation is observable. Cross-database copies need resumable ledger steps; they cannot be described as one atomic transaction. Account imports must be explicit and cannot mutate local identity by matching names.
 
@@ -321,3 +360,147 @@ For the uncommitted M0 patch based on `6c7faf151e8079c2e909623a814242936cf85cdd`
 Transfer verification: all 23 changed/new files matched a SHA-256 manifest byte-for-byte when moved into the main checkout. Only documentation location/evidence notes changed afterward. Fresh `:domain:match:jvmTest :core:database:jvmTest --offline` passed all 13 tests in the main checkout; `git diff --check` passed. The API checkout remains clean. **Backend PowerSync credentials, upload endpoints, sync streams, and service deployment are not implemented**; the current factory intentionally opens local-only stores without connecting to a service.
 
 Rerunnable commands are above. Environment-specific DNS workaround and live task coordination are recorded in `~/.local/share/opencode/task-state/pool-scoreboard-m0.md`. Verification on another revision or environment must be rerun rather than inferred from this snapshot.
+
+## 12. M1 local quick-scoring implementation
+
+### iOS local-device signing
+
+Debug uses bundle ID `com.caralv27.poolscoreboard.dev` (UI tests: `.uitests`), automatic signing, and no Associated Domains entitlement. Select your development team for the **AppTemplate** target in Xcode → Signing & Capabilities, choose **Debug**, then run again. Apple must still confirm this candidate ID is available; if it is already registered elsewhere, choose another unique ID and keep `iosApp/project.yml` and the checked-in Xcode project aligned. Changing the app ID installs a separate app; it does not migrate another app ID's stored data.
+
+The Debug profile no longer needs Associated Domains, so local scoring can be tested with a profile that lacks that capability. HTTPS Universal Links are unavailable in this configuration; the existing custom URL scheme remains. Release still uses the original entitlement file and template bundle ID: before distribution, choose/register the production ID, configure the actual associated domain/AASA, and use a development/distribution profile supporting Associated Domains. Debug signing success does not qualify production links or Release signing. Local Xcode-selected team settings are preserved; regenerating with XcodeGen may require selecting the team again.
+
+### iOS resources when launching from Android Studio
+
+The user reports the real-device app works when launched from Xcode, but Android Studio's launch failed with `MissingResourceException` for `values/match_strings.commonMain.cvr`. A local regression reproduced the build-phase gap: under `OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED=YES`, the old script exited successfully without copying resources into a fresh app bundle. Compose 1.10.3 attaches resource synchronization to `embedAndSignAppleFrameworkForXcode`; skipping that whole task also skipped packaging.
+
+Both the XcodeGen spec and checked-in build phase call `scripts/build-ios-framework.sh`. **Both IDE paths now run `embedAndSignAppleFrameworkForXcode` and `verifyIosComposeResources`, even when the IDE override is `YES`.** The earlier resource-only override fix was insufficient after Clean Project: Swift could not resolve `AppTemplate` because no framework existed in either search directory. The override is not proof that the IDE has already assembled a framework. Gradle's incremental checks, rather than the override, now determine whether compilation/linking is necessary.
+
+The resource-verification task depends on the SDK's `syncComposeResourcesForIos`. This copies resources into the app's Xcode-provided bundle path **before signing** and verifies all four existing/match English/Spanish string bundles. It does not manually copy files onto an installed device or suppress resource exceptions.
+
+Rerun the Android Studio iOS configuration after Gradle sync to install a newly packaged app; there is no need to uninstall or clear local match history. The real-device Android Studio relaunch remains pending user confirmation. The Xcode launch report is user evidence, not a completed iOS scoring/process-death acceptance test.
+
+Rerunnable packaging regression (no device, signing, or native linking required):
+
+```sh
+python3 scripts/verify-ios-compose-resources.py
+```
+
+With `ANDROID_HOME` set, the current default check passed resource synchronization for `iphoneos/arm64` and `iphonesimulator/arm64` using fresh temporary app directories. It also checks spec/project phase consistency, both dispatch paths (both must include framework assembly), quoted checkout/property arguments, and nonzero Gradle exit propagation. This resource-only check is not a framework build or Swift import test.
+
+The stronger regression checks framework/module/header artifacts, then compiles and links the actual `iOSApp.swift` using the matching SDK, architecture, and Xcode framework search path. It checks that the linked executable includes the generated API origin:
+
+```sh
+python3 scripts/verify-ios-compose-resources.py --with-framework --platform iphoneos
+# Optional simulator equivalent:
+python3 scripts/verify-ios-compose-resources.py --with-framework --platform iphonesimulator
+```
+
+The device command **passed** after the user's clean had removed all native framework outputs: the real build phase ran with the IDE override `YES`, created `shared/build/xcode-frameworks/Debug/iphoneos27.3/AppTemplate.framework`, Swift typechecking succeeded for `arm64-apple-ios16.0`, and all four string bundles were packaged. This does not sign, install, launch, or execute the app on a device. Existing FSEvents/cache-directory warnings remained nonfatal. The earlier shared-host/Android packaging checks passed for the previous resource-only build patch; no Android source changed in the clean-rebuild fix. User's LAN API settings in `gradle.properties` were preserved. Full IDE deployment/device behavior remains pending; source and regression checks are local/uncommitted.
+
+### API origin changes and static-framework relinking
+
+The effective origin is generated from `API_BASE_URL` in `gradle.properties`, unless the Xcode build environment supplies an explicit `API_BASE_URL` (forwarded as `-PAPI_BASE_URL`). Scheme runtime environment variables alone do not change Kotlin's compiled constant. `APP_LINK_HOST` is a separate universal-link setting, not the network API origin.
+
+After the user changed the origin to `http://192.168.1.4`, the generated `TemplateConfig.kt` and current native framework contained that IP, but Android Studio's linked `AppTemplate.debug.dylib` did not. Its timestamp was 22:19, before the 22:34 rebuilt framework, despite a 22:36 successful Xcode build log. This supported stale app linkage, not a demonstrated override of the edited property. The source client uses the generated origin and disables redirects.
+
+The XcodeGen spec and checked-in project now explicitly link `AppTemplate.framework` in the app's Frameworks build phase (without embedding the static framework) and declare that framework as the Kotlin script's output. This lets Xcode track framework changes and app relinking instead of relying solely on `OTHER_LDFLAGS=-framework AppTemplate`. Team/scheme/gradle LAN edits are preserved. Rebuild/run the app without uninstalling it.
+
+Historical correction: that directory dependency, and the subsequent archive-file dependency, both proved insufficient for incremental relinking in this Xcode environment. The current generated-Swift-input correction is documented below; do not treat these earlier declarations alone as verified relink protection.
+
+Fresh `scripts/verify-ios-compose-resources.py --with-framework --platform iphoneos` passed framework assembly, actual Swift app linking, linked-executable inclusion of `http://192.168.1.4`, and all four resource bundles. Default resource/dispatch/project-dependency checks passed on device/simulator targets. `plutil -lint` and `git diff --check` passed. Full unsigned Xcode app build was attempted in isolated approved-temp DerivedData, but the harness's `xcodebuild` aborted SIGABRT/134 before the build (FSEvents/cache-directory errors); incremental Xcode relinking and the installed-device URL therefore still require user confirmation. This check does not establish LAN reachability, HTTP/ATS policy, or backend correctness.
+
+### Scope and invariants
+
+- Default app entry is local scoring, independent of account loading, verification, or unavailable saved sessions. Guests and signed-in users share Matches / Account / Settings navigation; authentication and supported deep links appear under Account. Guest settings hide account sign-out actions. Guest history is device-local even for signed-in users; it is neither backed up nor mutually confirmed.
+- Setup supports singles, all four game labels, and open-ended, race-to-1–99, and best-of-1–99 (odd) formats. Guest display names are trimmed, nonempty, and at most 80 characters. Detailed scoring and doubles remain M2.
+- One active/paused match at a time. Home offers its recovery entry and closed-match history. Active matches accept manual rack wins, foul increments, void/re-rack, and append-only undo. No automatic rulebook adjudication.
+- Target-reaching rack wins stop further scoring but allow undo before finishing. Open-ended matches can finish tied. Targeted matches must reach the target to finish; early closure is abandonment. Finish/abandon require confirmation, keep the event log, and make the result read-only. Post-completion correction/reopening is not implemented in M1.
+- `domain/match` owns the repository interface, saved-match lifecycle, and replay-based projections. `data/match` owns SQL/codecs/DI. `feature/match` owns setup, side-by-side scoreboard, result/log/history, and its ViewModel. New UI strings are available in English/Spanish and use the existing theme.
+
+### Persistence boundary
+
+`guest-matches.db` is opened once per app process by module-owned DI using the existing platform factory. It is never connected to PowerSync or cleared on logout. Its local-only tables are:
+
+- `guest_matches`: stable UUID, versioned immutable definition JSON (including lineup/name snapshots), lifecycle status, monotonic revision, creation instant.
+- `guest_events`: stable UUID, match ID, contiguous sequence, explicit action encoding. Undo appends a marker; it does not erase the original action.
+- `guest_device`: persistent guest recorder UUID created transactionally with the first match.
+
+Every mutation runs in a write transaction, checks the caller's expected revision, validates lifecycle/replayed score, then appends an event and advances the match revision atomically. Competing commands from the same revision cannot both succeed. Watch queries read match metadata and ordered event JSON in a single SQL snapshot. UI totals only reflect committed state; failed writes show an error and never optimistically award a point. Unknown codec versions/actions fail visibly rather than resetting data.
+
+### Rerunnable M1 verification
+
+Use JDK 21 and set `ANDROID_HOME` to the local SDK. Offline flags assume dependencies are cached. The isolated application ID/scheme prevent touching the user's normal app/account data:
+
+```sh
+./gradlew :domain:match:jvmTest :core:database:jvmTest :data:match:jvmTest :feature:match:testAndroidHostTest :data:account:jvmTest :data:home:jvmTest :data:settings:jvmTest :shared:testAndroidHostTest :feature:home:testAndroidHostTest :composeApp:verifyDebugComposeResources :data:match:connectedAndroidDeviceTest :data:match:linkDebugTestIosSimulatorArm64 :feature:match:linkDebugTestIosSimulatorArm64 :shared:linkDebugFrameworkIosSimulatorArm64 --offline --quiet -PAPPLICATION_ID=com.example.apptemplate.m1test -PAPP_NAME='Pool M1 Test' -PAPP_URL_SCHEME=poolm1test -Dorg.gradle.vfs.watch=false
+adb install -r composeApp/build/outputs/apk/debug/composeApp-debug.apk
+python3 scripts/verify-m1-android.py --reset-fixture
+```
+
+The Python verifier requires an English-language, unlocked emulator, UIAutomator, and a single selected ADB device. It explicitly clears **only** `com.example.apptemplate.m1test`, enables airplane mode, drives the real installed app, force-stops/reopens mid-match, asserts different PIDs and exact recovered totals/fouls, and checks final history/log. It restores the prior airplane setting in `finally`. Fixture history is left for inspection. Do not point it at the normal app or use it as physical-device release qualification.
+
+### Verification snapshot — 2026-12-24, uncommitted M1 on `0edc915`
+
+- macOS arm64/JDK 21; Android emulator `emulator-5554`, API 34: **59 JVM/host passes, 2 live-backend skips, 0 failures/errors**. Includes 7 new real-repository tests and 5 ViewModel tests. Reports under each module's `build/test-results/`.
+- **7 Android real-repository tests passed**, no skips/failures; report under `data/match/build/outputs/androidTest-results/connected/`.
+- Android APK packaging check passed, including both existing and new match resource bundles in English/Spanish.
+- Repository and feature iOS simulator test executables and shared app framework linked successfully after the user freed disk space. Existing native-cache member warnings remain. Initial iOS framework linking failed with ENOSPC; a fresh successful run supersedes that failed build, not the runtime limitation.
+- Expanded real app UI verifier passed in airplane mode on the final Android source: create race-to-2, rack/foul entry, erroneous rack/undo, pause, force-stop/reopen (PIDs `15880` → `16349`), resume, target win, finish, and inspect exact history/log; optional account-screen round-trip preserved history; open-ended house-rules tie and best-of-5 9-ball abandonment passed. Earlier narrower smoke also passed (PIDs `13827` → `14358`).
+- `xcrun simctl list devices booted` still fails with CoreSimulator connection refused (exit 72), including after disk recovery. **iOS runtime/process-death and physical-device checks remain unqualified.** This is not yet a passed two-platform M1 exit gate.
+- No backend code changes, live sync, account import, commits, pushes, deployments, or social features in this patch. Existing account regression tests are mocked; they are not live backend qualification.
+
+### Consistent guest and signed-in navigation
+
+User confirmed the iOS build/API-origin fix works, then reported inconsistent navigation after login. The former guest match/account/settings switch opened a second template Home/Profile/Settings shell for verified users. It is replaced by one auth-independent Matches / Account / Settings shell, using a bottom bar on phones and a rail from 600dp. Account contains login/register/recovery, email verification, profile, unavailable-session handling, and supported account links. The unrelated template Home screen/API is no longer a destination. Settings remain available to guests and show sign-out only when signed in.
+
+The match ViewModel belongs to the outer app owner rather than an auth or tab destination, retaining selected scorecards and pending writes across login/logout. Navigation saves/restores destination state, including partially entered setup names. There is no implicit guest-history import and no database/account-storage change. English and Spanish labels are provided. Redundant in-content account/settings shortcuts and the extra account-to-matches Back link are removed; scorecard/setup Back actions remain.
+
+Actual Android navigation regression uses an isolated app and a temporary in-memory HTTP fixture, not Laravel or real accounts:
+
+```sh
+./gradlew :composeApp:assembleDebug --offline --quiet -PAPPLICATION_ID=com.example.apptemplate.navtest -PAPP_NAME='Pool Navigation Test' -PAPP_URL_SCHEME=poolnavtest -PAPI_BASE_URL=http://127.0.0.1:18764 -Dorg.gradle.vfs.watch=false
+adb install -r composeApp/build/outputs/apk/debug/composeApp-debug.apk
+python3 scripts/verify-navigation-android.py --reset-fixture
+```
+
+Use one unlocked English emulator with airplane mode off. The verifier clears only `com.example.apptemplate.navtest`, creates its own ADB reverse on port 18764 (refuses an existing mapping), removes that mapping on exit, and never logs into a real service. It checks the stable shell through guest/settings, setup-tab recovery, login/logout with a live scorecard, account links, unverified users, and unavailable-session recovery after process restart. This is UI/client qualification against a fixture, not live API or iOS runtime qualification.
+
+Fresh navigation-patch checks on macOS arm64/JDK 21: `:shared:testAndroidHostTest :feature:match:testAndroidHostTest :composeApp:verifyDebugComposeResources` passed (10 tests, zero failures/skips). `scripts/verify-navigation-android.py --reset-fixture` **passed** on API 34 emulator `emulator-5556`: guest/login/logout/unverified/unavailable/deep-link navigation, setup and score preservation, no template Home API requests. `scripts/verify-ios-compose-resources.py --with-framework --platform iphoneos` passed framework assembly, actual Swift entry linking, inclusion of the preserved LAN API origin, and English/Spanish packaging; default device/simulator packaging checks also passed. Existing FSEvents and UIKitView deprecation warnings remain nonfatal. Real-device navigation and wide-screen rail runtime checks remain unverified.
+
+The updated `scripts/verify-m1-android.py --reset-fixture` also **passed** against the navigation patch on the same emulator: airplane-mode scoring/fouls/undo/pause, force-stop/restart (PIDs `11647` → `12068`), resume/finish/history/log, Account-to-Matches round-trip, open-ended tie, and best-of abandonment. Only its isolated M1 package was cleared; prior airplane-mode setting was restored. `git diff --check` passed. All changes remain local/uncommitted.
+
+### iOS composition Base64 error after navigation update
+
+User reported `IllegalArgumentException: Symbol ... at index 15 is prohibited after the pad character` during iOS composition. Full stack/device binary was not captured. Local evidence again shows stale app linkage: Android Studio build log `98C53878-9351-416D-BE6E-ADEE77131F33` reports success at 23:05 but contains no app link step; `AppTemplate.debug.dylib` remains from 22:41, while the native framework is from 22:58 and bundled CVRs contain the added navigation strings. No extra framework resource directory was found in that local bundle.
+
+Compose 1.10.3 `StringResourcesUtils.kt` reads each string at offsets/sizes compiled into accessors, then Base64-decodes the record payload. Replaying the pre-navigation `pool_scoreboard` offsets against the new CVRs reproduces invalid Base64 (the English slice includes `pause_match` followed by a newline/partial next record; Spanish also fails). Current generated offsets correctly decode the local bundled strings. This supports mismatched executable/resources rather than corrupt account data; without the full stack and installed binary it is not independent proof of the device's exact throwing call.
+
+The earlier explicit dependency/output on the **framework directory** was insufficient. Spec/project now link the actual static archive `AppTemplate.framework/AppTemplate` and declare that same file as the build-script output. This makes the generated binary a direct linker input rather than relying on a wrapper folder's timestamp. Swift module imports still use the existing framework search path; nothing is embedded, no decoder is relaxed, and no user data is cleared.
+
+Fresh strong device verifier passed framework assembly and actual Swift linking **via the archive path**, with the LAN API origin preserved. The verifier now reads/decode-checks all **260 English/Spanish string slices** at generated offsets and compares them with source XML; device and simulator packaging checks passed. These checks do not execute Compose on iOS or prove Xcode's incremental relink. A fresh full unsigned Xcode build in approved-temp `pool-scoreboard-ios-archive-check` again aborted 134 before building (FSEvents/cache-directory errors). Project lint and diff checks passed. User should rebuild/run; if needed use IDE Clean Build Folder/clean project then rebuild, without uninstalling or clearing app data. Confirm a new app link step and device launch before closing this issue.
+
+### Shared safe-area ownership (reported on iOS)
+
+User explicitly approved the Android emulator layout and rejected changing shared component sizes. Shared compact-navigation/title-padding experiments were reversed, including their temporary geometry assertion. The supplied iPhone screenshot (`Downloads/Screenshot 2026-12-24 at 11.22.12 p.m..png`) shows a large top gap, extra space below bottom-bar labels, and another reserved region below the bar. With the outer `safeDrawingPadding` plus Material Scaffold/navigation defaults, this strongly supports duplicate iOS safe-area reservation; device model/iOS version and live inset measurements are unavailable. It is not evidence of an intentional top app bar, and does not justify shrinking fonts/buttons globally.
+
+An initial `AppWindowInsets` expect/actual workaround used different Material inset configurations on each platform. The user correctly challenged that unnecessary split. It has been removed, including all three new expect/actual files. The current implementation uses **one common policy in `App.kt`**: outer `safeDrawingPadding` owns system insets, and inner Scaffold/NavigationBar/NavigationRail use zero additional window insets on both platforms. Platform-reported safe-area values still differ by device, but layout policy, components, and sizes are shared. FormLayout's 24dp padding, navigation/control sizes, typography, and SwiftUI host remain unchanged.
+
+Fresh local patch checks (same `feat/scoreboard` / `0edc915`, macOS arm64):
+
+- `env ANDROID_HOME=/Users/carlosalvarado/Library/Android/sdk ./gradlew :shared:testAndroidHostTest :composeApp:verifyDebugComposeResources --offline --quiet -PAPPLICATION_ID=com.example.apptemplate.m1test -PAPP_NAME='Pool M1 Test' -PAPP_URL_SCHEME=poolm1test -Dorg.gradle.vfs.watch=false` freshly passed shared tests and Android packaging for the shared inset policy.
+- Strong device verifier `scripts/verify-ios-compose-resources.py --with-framework --platform iphoneos` freshly passed archive/Swift linking, LAN origin, and all 260 packaged string slices after removing the platform split. This does not execute the iOS layout.
+- Android before/after geometry comparison on API 34 `emulator-5556`, using only the isolated M1 package and no data clear, freshly passed for the shared inset policy. Recorded old installed app geometry, built/installed current shared policy with the documented M1 test ID/name/scheme, force-stopped/reopened, and compared UIAutomator bounds. Title remains `[63,195][599,290]`; Matches `[107,2253][238,2295]`; Account `[477,2253][603,2295]`; Settings `[843,2253][970,2295]`. Snapshot working file is approved-temp `pool-android-insets-baseline.json`; recover evidence from these recorded values if temp is lost. This establishes unchanged tested Android title/tab geometry, not pixel equality or all-screen qualification.
+
+Rerun geometry capture with `adb exec-out uiautomator dump /dev/tty` after launching `com.example.apptemplate.m1test/com.example.apptemplate.MainActivity`, comparing `text`/`bounds` for those four labels at the same emulator configuration. User must rebuild/run iOS and compare its spacing with the supplied screenshot; native runtime, landscape/keyboard, and notch/home-indicator acceptance are still pending. No normal app uninstall/data reset or backend changes were performed.
+
+### Incremental iOS builds still omitted changed Kotlin archive
+
+After the user again reported unchanged spacing, fresh local evidence showed Android Studio's `AppTemplate.debug.dylib` remained from **23:11:25**, while the Kotlin archive containing the shared inset policy was from **23:34:22**. Successful build log `B8E3175C-BD7D-4D6D-96BA-CDF6C2FFCB34` at 23:36:43 contains no app link step. The preceding log `D368D01F-0247-4176-BA3C-2804A6924F2D` contains a transient `maxWidth` compilation failure; current source uses it correctly inside BoxWithConstraints and fresh framework compilation passes. Do not infer a current source error from that old log.
+
+The newest XCBuild manifest `7c6209c34f5aab38c5b94fe62bca116f.xcbuilddata/manifest.json` explains why the earlier dependency fixes failed: the Kotlin archive appears in the Ld **arguments**, but not in Ld's declared **inputs**. Merely declaring it as a script output and link-phase file did not invalidate the app link. This establishes stale local app output, not independent inspection of the installed phone binary.
+
+The Kotlin build script now generates `$(DERIVED_FILE_DIR)/KotlinFrameworkBuild.swift` containing the actual archive's SHA-256 content fingerprint. It rewrites that source atomically only when content changes. Spec/project declare it as a script output and a compiled Swift source, so a changed Kotlin binary also changes a normal Swift compiler/object/link input. Nothing touches checked-in Swift source at build time. `iOSApp.swift` prints `Pool scoreboard Kotlin framework: <fingerprint>` on startup, allowing the loaded app to be identified instead of guessing from a successful build badge. This is native build integration only; UI components and inset policy remain shared.
+
+Fresh `scripts/verify-ios-compose-resources.py --with-framework --platform iphoneos` passed fake-IDE tests for changed/unchanged archive fingerprint generation, quoting/failure propagation, project/source-output declarations, actual device Swift compilation/linking **including the generated source**, presence of the current fingerprint and LAN origin in the linked executable, and 260 resource byte-slice checks. `plutil -lint`, shell syntax and diff checks passed. Full Xcode incremental execution/device install/appearance remain unverified in the harness; the new native startup marker and a fresh link step must be confirmed on the user's next run. No further padding/size changes, Android changes, app data clearing, or deployment by the agent.
+
+Subsequent user report: **"okay now it looks better"** on the iPhone. This confirms user-observed visual improvement after the latest build correction. It does not independently verify the startup fingerprint, two consecutive Kotlin-only incremental builds, measured safe-area values, or full iOS scoring/process-restart acceptance. No additional layout changes requested.

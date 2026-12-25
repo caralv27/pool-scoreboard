@@ -3,7 +3,10 @@ import AppTemplate
 
 @main
 struct TemplateApp: App {
-    init() { MainViewControllerKt.startIos() }
+    init() {
+        print("Pool scoreboard Kotlin framework: \(KotlinFrameworkBuild.fingerprint)")
+        MainViewControllerKt.startIos()
+    }
 
     var body: some Scene {
         WindowGroup {

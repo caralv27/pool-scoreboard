@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A49B2A000000000000000005 /* KotlinFrameworkBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = A49B2A000000000000000006 /* KotlinFrameworkBuild.swift */; };
+		A49B2A000000000000000001 /* AppTemplate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A49B2A000000000000000002 /* AppTemplate.framework */; };
 		2939CEFF6E2BE119AA747A0B /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB9243BF22793EE4FD68C093 /* iOSApp.swift */; };
 		799EF7B1A45E160DE407F050 /* AuthenticationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB0BDD74D8DB462B37B12DD /* AuthenticationTests.swift */; };
 		DF0DC3259331E5FAE006332D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 79F52BD1C55A6981169C716B /* PrivacyInfo.xcprivacy */; };
@@ -23,16 +25,37 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A49B2A000000000000000006 /* KotlinFrameworkBuild.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KotlinFrameworkBuild.swift; sourceTree = DERIVED_FILE_DIR; };
+		A49B2A000000000000000002 /* AppTemplate.framework */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = AppTemplate; path = "../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)/AppTemplate.framework/AppTemplate"; sourceTree = SOURCE_ROOT; };
 		38D2BC4092E87A8C27D60FA3 /* AppTemplate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AppTemplate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		47D4489E1629CD7B420D173D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5AB0BDD74D8DB462B37B12DD /* AuthenticationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationTests.swift; sourceTree = "<group>"; };
-		6088DFBEB89B46EDD7569FE3 /* AppTemplateUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AppTemplateUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6088DFBEB89B46EDD7569FE3 /* AppTemplateUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppTemplateUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		64EA0226357C0988AF0ED701 /* AppTemplate.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AppTemplate.entitlements; sourceTree = "<group>"; };
-		79F52BD1C55A6981169C716B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		79F52BD1C55A6981169C716B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		DB9243BF22793EE4FD68C093 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFrameworksBuildPhase section */
+		A49B2A000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A49B2A000000000000000001 /* AppTemplate.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
+		A49B2A000000000000000004 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A49B2A000000000000000002 /* AppTemplate.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		29D695F5458FB6DFF61933C1 /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
@@ -50,6 +73,8 @@
 				29D695F5458FB6DFF61933C1 /* iosApp */,
 				96AF6D7D6B44A4A28CBA64A4 /* iosAppUITests */,
 				BD47120AE63C483C02ACC203 /* Products */,
+				A49B2A000000000000000004 /* Frameworks */,
+				A49B2A000000000000000006 /* KotlinFrameworkBuild.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -79,6 +104,7 @@
 			buildPhases = (
 				3CA84FFCFCA8F1B2A2264E7B /* Build Kotlin framework */,
 				DFAE6F80A0E192F973356F9A /* Sources */,
+				A49B2A000000000000000003 /* Frameworks */,
 				009CBAACB436281DA6F2FB10 /* Resources */,
 			);
 			buildRules = (
@@ -130,6 +156,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"es-US",
 			);
 			mainGroup = 4FD4152790CB23EE08AE2BA6;
 			minimizedProjectReferenceProxies = 1;
@@ -170,10 +197,12 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
+				"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)/AppTemplate.framework/AppTemplate",
+				"$(DERIVED_FILE_DIR)/KotlinFrameworkBuild.swift",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then exit 0; fi\nif [ -n \"$API_BASE_URL\" ]; then\n  \"$SRCROOT/../gradlew\" -p \"$SRCROOT/..\" :shared:embedAndSignAppleFrameworkForXcode -PAPI_BASE_URL=\"$API_BASE_URL\" -PAPP_URL_SCHEME=\"$APP_URL_SCHEME\" --quiet\nelse\n  \"$SRCROOT/../gradlew\" -p \"$SRCROOT/..\" :shared:embedAndSignAppleFrameworkForXcode -PAPP_URL_SCHEME=\"$APP_URL_SCHEME\" --quiet\nfi\n";
+			shellScript = "/bin/sh \"$SRCROOT/../scripts/build-ios-framework.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -191,6 +220,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2939CEFF6E2BE119AA747A0B /* iOSApp.swift in Sources */,
+				A49B2A000000000000000005 /* KotlinFrameworkBuild.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -230,9 +260,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = iosApp/AppTemplate.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XFBUGS63Y;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = iosApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -240,7 +272,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.apptemplate;
+				PRODUCT_BUNDLE_IDENTIFIER = com.caralv27.poolscoreboard.dev;
 				PRODUCT_NAME = AppTemplate;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -251,6 +283,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = 2XFBUGS63Y;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -270,6 +303,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = 2XFBUGS63Y;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -277,7 +311,7 @@
 					"@loader_path/Frameworks",
 				);
 				OTHER_LDFLAGS = "$(inherited)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.apptemplate.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.caralv27.poolscoreboard.dev.uitests;
 				PRODUCT_MODULE_NAME = AppTemplateUITests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -327,7 +361,10 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
-				FRAMEWORK_SEARCH_PATHS = "$(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -339,7 +376,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				OTHER_LDFLAGS = "$(inherited) -framework AppTemplate";
+				OTHER_LDFLAGS = "$(inherited)";
 				PRODUCT_MODULE_NAME = AppTemplateHost;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -391,7 +428,10 @@
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
-				FRAMEWORK_SEARCH_PATHS = "$(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -410,7 +450,7 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_LDFLAGS = "$(inherited) -framework AppTemplate";
+				OTHER_LDFLAGS = "$(inherited)";
 				PRODUCT_MODULE_NAME = AppTemplateHost;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

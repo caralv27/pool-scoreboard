@@ -44,9 +44,11 @@ val verifyDebugComposeResources by tasks.registering {
         val apk = apkDirectory.get().asFile.listFiles().orEmpty().single { it.extension == "apk" }
         ZipFile(apk).use { archive ->
             listOf("values", "values-es").forEach { qualifier ->
-                val path = "assets/composeResources/com.example.apptemplate.design.resources/$qualifier/strings.commonMain.cvr"
-                check(archive.getEntry(path)?.size?.let { it > 0 } == true) {
-                    "Missing Compose string resources in ${apk.name}: $path"
+                listOf("strings", "match_strings").forEach { resource ->
+                    val path = "assets/composeResources/com.example.apptemplate.design.resources/$qualifier/$resource.commonMain.cvr"
+                    check(archive.getEntry(path)?.size?.let { it > 0 } == true) {
+                        "Missing Compose string resources in ${apk.name}: $path"
+                    }
                 }
             }
         }
