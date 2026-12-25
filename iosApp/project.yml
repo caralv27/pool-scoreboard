@@ -1,0 +1,73 @@
+name: AppTemplate
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: '16.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    PRODUCT_MODULE_NAME: AppTemplateHost
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+    APP_LINK_HOST: example.invalid
+    APP_URL_SCHEME: apptemplate
+    APP_DISPLAY_NAME: App Template
+    FRAMEWORK_SEARCH_PATHS: '$(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)'
+    OTHER_LDFLAGS: '$(inherited) -framework AppTemplate'
+targets:
+  AppTemplateUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [iosAppUITests]
+    dependencies:
+      - target: AppTemplate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.apptemplate.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_MODULE_NAME: AppTemplateUITests
+        OTHER_LDFLAGS: '$(inherited)'
+  AppTemplate:
+    type: application
+    platform: iOS
+    sources: [iosApp]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.apptemplate
+        PRODUCT_NAME: AppTemplate
+        MARKETING_VERSION: '1.0.0'
+        CURRENT_PROJECT_VERSION: '1'
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: iosApp/AppTemplate.entitlements
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.apptemplate
+            CFBundleURLSchemes: ['$(APP_URL_SCHEME)']
+        LSRequiresIPhoneOS: true
+        CADisableMinimumFrameDurationOnPhone: true
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+    preBuildScripts:
+      - name: Build Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "YES" = "$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED" ]; then exit 0; fi
+          if [ -n "$API_BASE_URL" ]; then
+            "$SRCROOT/../gradlew" -p "$SRCROOT/.." :shared:embedAndSignAppleFrameworkForXcode -PAPI_BASE_URL="$API_BASE_URL" -PAPP_URL_SCHEME="$APP_URL_SCHEME" --quiet
+          else
+            "$SRCROOT/../gradlew" -p "$SRCROOT/.." :shared:embedAndSignAppleFrameworkForXcode -PAPP_URL_SCHEME="$APP_URL_SCHEME" --quiet
+          fi
+schemes:
+  AppTemplate:
+    build:
+      targets:
+        AppTemplate: all
+    test:
+      targets: [AppTemplateUITests]
+      environmentVariables:
+        RUN_LIVE_AUTH_TESTS: '$(RUN_LIVE_AUTH_TESTS)'

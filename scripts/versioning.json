@@ -1,0 +1,6 @@
+{
+  "repository": "dobify/dobify-pos-kmp",
+  "release_branch": "develop",
+  "baseline_commit": "59608ff5354e693c35871e8b1fed33c90690ed11",
+  "baseline_version": "1.7.0"
+}

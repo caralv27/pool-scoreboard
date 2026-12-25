@@ -1,0 +1,44 @@
+#!/bin/sh
+
+echo "Running pre-commit checks..."
+
+# Get the list of staged Kotlin files
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.kts?$')
+
+if [ -z "$STAGED_FILES" ]; then
+    echo "No Kotlin files to check"
+    exit 0
+fi
+
+echo "Checking staged Kotlin files..."
+
+# Run spotless check
+echo "Running Spotless..."
+./gradlew spotlessCheck --daemon -q
+SPOTLESS_STATUS=$?
+
+if [ $SPOTLESS_STATUS -ne 0 ]; then
+    echo ""
+    echo "Spotless check failed!"
+    echo ""
+    echo "Run './gradlew spotlessApply' to fix formatting issues"
+    echo "Then stage the fixed files and try again."
+    exit 1
+fi
+
+# Run detekt
+echo "Running Detekt..."
+./gradlew detekt --daemon -q
+DETEKT_STATUS=$?
+
+if [ $DETEKT_STATUS -ne 0 ]; then
+    echo ""
+    echo "Detekt found issues!"
+    echo ""
+    echo "Check the report at: build/reports/detekt/detekt.html"
+    echo "Fix the issues and try again."
+    exit 1
+fi
+
+echo "All checks passed!"
+exit 0
